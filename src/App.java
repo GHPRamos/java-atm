@@ -15,6 +15,28 @@ class CpfValidator {
 }
 
 class User {
+    private String fullName;
+
+    public String getFullName() {
+        return this.fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    private String cpf;
+
+    public String getCpf() {
+        return this.cpf;
+    }
+
+    private int accountId;
+
+    public int getAccountId() {
+        return this.accountId;
+    }
+
     private String pinHash;
 
     public boolean verifyPin(String inputPin) {
@@ -44,28 +66,6 @@ class User {
             return true;
         }
         return false;
-    }
-
-    private String fullName;
-
-    public String getFullName() {
-        return this.fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
-
-    private String cpf;
-
-    public String getCpf() {
-        return this.cpf;
-    }
-
-    private int accountId;
-
-    public int getAccountId() {
-        return this.accountId;
     }
 
     public User(String fullName, String cpf, int accountId, String pin) {
