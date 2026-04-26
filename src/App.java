@@ -15,59 +15,14 @@ class CpfValidator {
 }
 
 class User {
+    // fields
     private String fullName;
-
-    public String getFullName() {
-        return this.fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
-
     private String cpf;
-
-    public String getCpf() {
-        return this.cpf;
-    }
-
     private int accountId;
-
-    public int getAccountId() {
-        return this.accountId;
-    }
-
     private String pinHash;
-
-    public boolean verifyPin(String inputPin) {
-        if (Hasher.hash(inputPin).equals(this.pinHash)) {
-            return true;
-        }
-        return false;
-    }
-
     private double balance;
 
-    public double getBalance() {
-        return this.balance;
-    }
-
-     public boolean deposit(double depositValue) {
-        if (depositValue > 0) {
-            this.balance += depositValue;
-            return true;
-        }
-        return false;
-    }
-
-    public boolean tryWithdraw(double withdrawValue) {
-        if (balance >= withdrawValue && withdrawValue > 0) {
-            this.balance -= withdrawValue;
-            return true;
-        }
-        return false;
-    }
-
+    // constructor
     public User(String fullName, String cpf, int accountId, String pin) {
         this.fullName = fullName;
         this.cpf = cpf;
@@ -76,6 +31,46 @@ class User {
         this.balance = 0;
     }
 
+    // getters
+    public String getFullName() {
+        return this.fullName;
+    }
+    public String getCpf() {
+        return this.cpf;
+    }
+    public int getAccountId() {
+        return this.accountId;
+    }
+    public double getBalance() {
+        return this.balance;
+    }
+
+    // setters
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    // business methods
+    public boolean verifyPin(String inputPin) {
+        if (Hasher.hash(inputPin).equals(this.pinHash)) {
+            return true;
+        }
+        return false;
+    }
+    public boolean deposit(double depositValue) {
+        if (depositValue > 0) {
+            this.balance += depositValue;
+            return true;
+        }
+        return false;
+    }
+    public boolean tryWithdraw(double withdrawValue) {
+        if (balance >= withdrawValue && withdrawValue > 0) {
+            this.balance -= withdrawValue;
+            return true;
+        }
+        return false;
+    }
 }
 
 public class App {
