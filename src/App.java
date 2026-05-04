@@ -1,9 +1,12 @@
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 class Hasher {
-    public static String hash(String input) {
-        String output = input+1; // Don't forget to implement the actual hashing here pal
+    public static String hash(String input) { 
+        String output = input; // Don't forget to implement the actual hashing here pal
         return output;
     }
 }
@@ -102,12 +105,44 @@ class User {
 
 }
 
+enum TransactionType {
+    DEPOSIT, WITHDRAW;
+}
+
+class Transaction {
+    // fields
+    private TransactionType type;
+    private BigDecimal value;
+    private LocalDateTime time;
+
+    // constructor
+    public Transaction(TransactionType type, BigDecimal value) {
+        this.type = type;
+        this.value = value;
+        this.time = LocalDateTime.now();
+    }
+
+    // getters
+    public TransactionType getType() {
+        return this.type;
+    }
+
+    public BigDecimal getValue() {
+        return this.value; 
+    }
+
+    public LocalDateTime getTimestamp() { 
+        return this.time;
+    }
+}
+
 class Account {
     // fields
     private User owner;
     private String accountId;
     private String pinHash;
     private BigDecimal balance;
+    private ArrayList<Transaction> extract;
 
     // constructor
     public Account(User owner, String accountId, String pin) {
@@ -123,18 +158,25 @@ class Account {
         this.owner = owner;
         this.accountId = accountId;
         this.pinHash = Hasher.hash(pin);
-        this.balance = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
+        this.balance = BigDecimal.ZERO.setScale(2);
+        this.extract = new ArrayList<>();
     }
-
+    
     // getters
     public String getOwnerId() {
         return owner.getUserId();
     }
+    
     public String getAccountId() {
         return this.accountId;
     }
+
     public BigDecimal getBalance() {
         return this.balance;
+    }
+
+    public List<Transaction> getExtract() {
+        return List.copyOf(this.extract);
     }
 
     // pin verifier
@@ -143,19 +185,32 @@ class Account {
         return Hasher.hash(input).equals(this.pinHash);
     }
 
-    // balance changing
-    public boolean tryDeposit(BigDecimal depositValue) {
-        if (depositValue == null || depositValue.scale() > 2 || depositValue.compareTo(BigDecimal.ZERO) <= 0) {
-            return false;
+    // balance methods
+    public void deposit(BigDecimal depositValue) {
+        if (depositValue == null) {
+            throw new IllegalArgumentException("Deposit value cannot be null");
         }
-        this.balance = this.balance.add(depositValue);
-        return true;
+        depositValue = depositValue.setScale(2, RoundingMode.HALF_EVEN);
+        if (depositValue.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Deposit value cannot be zero or negative");
+        }
+        this.balance = this.balance.add(depositValue).setScale(2, RoundingMode.HALF_EVEN);
+        extract.add(new Transaction(TransactionType.DEPOSIT, depositValue));
     }
+
     public boolean tryWithdraw(BigDecimal withdrawValue) {
-        if (withdrawValue == null || withdrawValue.scale() > 2 || withdrawValue.compareTo(BigDecimal.ZERO) <= 0 || balance.compareTo(withdrawValue) < 0) {
+        if (withdrawValue == null) {
+            throw new IllegalArgumentException("Withdraw value cannot be null");
+        }
+        withdrawValue = withdrawValue.setScale(2, RoundingMode.HALF_EVEN);
+        if (withdrawValue.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Withdraw value cannot be zero or negative");
+        }
+        if (balance.compareTo(withdrawValue) < 0) {
         return false; 
         }
-        this.balance = this.balance.subtract(withdrawValue);
+        this.balance = this.balance.subtract(withdrawValue).setScale(2, RoundingMode.HALF_EVEN);
+        extract.add(new Transaction(TransactionType.WITHDRAW, withdrawValue));
         return true;
     }
 }
