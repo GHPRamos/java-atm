@@ -3,11 +3,24 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.mindrot.jbcrypt.BCrypt;
 
 class Hasher {
-    public static String hash(String input) { 
-        String output = input; // Don't forget to implement the actual hashing here pal
-        return output;
+    // Work factor 12 = ~100ms per hash on modern hardware.
+    // High enough to be impractical for brute-force, low enough for login UX.
+    private static final int WORK_FACTOR = 12;
+
+    public static String hash(String input) {
+        // BCrypt.gensalt() generates a cryptographically random salt and embeds it
+        // in the returned string, so we never need to store the salt separately.
+        return BCrypt.hashpw(input, BCrypt.gensalt(WORK_FACTOR));
+    }
+
+    // Must use BCrypt.checkpw instead of equals() because each hash call produces
+    // a different string (different salt), even for the same input.
+    public static boolean verify(String input, String storedHash) {
+        if (input == null || storedHash == null) return false;
+        return BCrypt.checkpw(input, storedHash);
     }
 }
 
@@ -181,8 +194,7 @@ class Account {
 
     // pin verifier
     public boolean verifyPin(String input) {
-        if (input == null) return false;
-        return Hasher.hash(input).equals(this.pinHash);
+        return Hasher.verify(input, this.pinHash);
     }
 
     // balance methods
@@ -217,8 +229,26 @@ class Account {
 
 public class App {
     public static void main(String[] args) {
-        
-        System.out.println("ATM");
+        System.out.println("=== Teste do Hasher com bcrypt ===\n");
 
+        String pin = "1234";
+        String hash1 = Hasher.hash(pin);
+        String hash2 = Hasher.hash(pin);
+
+        System.out.println("PIN original : " + pin);
+        System.out.println("Hash 1       : " + hash1);
+        System.out.println("Hash 2       : " + hash2);
+        System.out.println("Hash 1 == Hash 2? " + hash1.equals(hash2)); // false — salts diferentes
+        System.out.println();
+
+        System.out.println("verify(\"1234\", hash1) = " + Hasher.verify("1234", hash1)); // true
+        System.out.println("verify(\"9999\", hash1) = " + Hasher.verify("9999", hash1)); // false
+        System.out.println();
+
+        System.out.println("=== Teste da Account ===\n");
+        User user = new User("u1", "João Silva", "529.982.247-25");
+        Account conta = new Account(user, "ACC-001", "1234");
+        System.out.println("verifyPin(\"1234\") = " + conta.verifyPin("1234")); // true
+        System.out.println("verifyPin(\"0000\") = " + conta.verifyPin("0000")); // false
     }
 }
